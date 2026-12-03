@@ -21,9 +21,10 @@
 ::
 |%
 ::
-::  replace .old entries with .new entries that share .key
+::  replace .old entries with .new entries that share .key, and drop
+::  .old entries whose key is in .gone
 ++  merge-features
-  |*  [new=(list) old=(set) key=$-(* *)]
+  |*  [new=(list) old=(set) gone=(set @t) key=$-(* @t)]
   ^+  old
   ::  Empty old must exit before the skip gate below is built: its
   ::  sample type is _(head ~(tap in old)), and a $_ bunt EVALUATES
@@ -36,7 +37,8 @@
   %-  silt
   %+  weld  new
   %+  skip  ~(tap in old)
-  |=(o=_(head ~(tap in old)) (~(has in keys) (key o)))
+  |=  o=_(head ~(tap in old))
+  |((~(has in keys) (key o)) (~(has in gone) (key o)))
 ::
 ++  mcp-protocol-version  %'2026-07-28'
 ::
@@ -468,8 +470,8 @@
 ::
 ::  +install-defaults: add or update the /fil defaults and rebuild
 ::  their .known entries. the /~ runes make this agent rebuild and
-::  reload whenever /fil changes, so a file added there gains an
-::  entry and a file deleted there loses its entry
+::  reload whenever /fil changes, so a file added there is installed
+::  and known, and a file deleted there is uninstalled and forgotten
 ++  install-defaults
   |=  $:  old=state-3
           =desk
@@ -479,18 +481,49 @@
           templates=(list template:resource:mcp)
       ==
   ^-  state-3
+  =/  defaults=known:mcp  (default-known desk)
+  ::  labels of the defaults whose /fil file is gone
+  =/  gone=(jug kind:known:mcp @t)
+    %+  roll
+      ~(tap by known.old)
+    |=  $:  [=key:known:mcp loc=location:known:mcp]
+            gone=(jug kind:known:mcp @t)
+        ==
+    ?.  &(?=(%clay -.loc) =(desk desk.key) !(~(has by defaults) key))
+      gone
+    (~(put ju gone) kind.key label.key)
   %=  old
-    known      %.  (default-known desk)
+    known      %.  defaults
                %~  uni  by
                %-  malt
                %+  skip
                  ~(tap by known.old)
                |=  [=key:known:mcp loc=location:known:mcp]
                &(?=(%clay -.loc) =(desk desk.key))
-    tools      (merge-features tools tools.old |=(t=tool:mcp name.t))
-    prompts    (merge-features prompts prompts.old |=(p=prompt:mcp name.p))
-    resources  (merge-features resources resources.old |=(r=resource:mcp uri.r))
-    templates  (merge-features templates templates.old |=(t=template:resource:mcp name.t))
+    tools      %:  merge-features
+                   tools
+                   tools.old
+                   (~(get ju gone) %tool)
+                   |=(t=tool:mcp name.t)
+               ==
+    prompts    %:  merge-features
+                   prompts
+                   prompts.old
+                   (~(get ju gone) %prompt)
+                   |=(p=prompt:mcp name.p)
+               ==
+    resources  %:  merge-features
+                   resources
+                   resources.old
+                   (~(get ju gone) %resource)
+                   |=(r=resource:mcp uri.r)
+               ==
+    templates  %:  merge-features
+                   templates
+                   templates.old
+                   (~(get ju gone) %resource-template)
+                   |=(t=template:resource:mcp name.t)
+               ==
   ==
 ::
 ::  +load-changed-cards: per-class list_changed notifications for the
