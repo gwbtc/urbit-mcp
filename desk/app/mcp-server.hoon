@@ -466,8 +466,10 @@
       resources=?
   ==
 ::
-::  +install-defaults: add or update the /fil defaults and record
-::  where each came from, so a default new in this commit is known
+::  +install-defaults: add or update the /fil defaults and rebuild
+::  their .known entries. the /~ runes make this agent rebuild and
+::  reload whenever /fil changes, so a file added there gains an
+::  entry and a file deleted there loses its entry
 ++  install-defaults
   |=  $:  old=state-3
           =desk
@@ -478,7 +480,13 @@
       ==
   ^-  state-3
   %=  old
-    known      (~(uni by known.old) (default-known desk))
+    known      %.  (default-known desk)
+               %~  uni  by
+               %-  malt
+               %+  skip
+                 ~(tap by known.old)
+               |=  [=key:known:mcp loc=location:known:mcp]
+               &(?=(%clay -.loc) =(desk desk.key))
     tools      (merge-features tools tools.old |=(t=tool:mcp name.t))
     prompts    (merge-features prompts prompts.old |=(p=prompt:mcp name.p))
     resources  (merge-features resources resources.old |=(r=resource:mcp uri.r))
