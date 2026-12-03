@@ -1,5 +1,5 @@
 /-  mcp, spider
-/+  io=strandio
+/+  io=strandio, mcp-import
 ^-  tool:mcp
 :*  'mcp/import-mcp-templates'
     'Import MCP Resource Templates from a desk.'
@@ -18,21 +18,8 @@
     ;<  =bowl:rand  bind:m  get-bowl:io
     ;<  before=(list template:resource:mcp)  bind:m
       (scry:io (list template:resource:mcp) %gx /mcp-server/mcp/templates/noun)
-    =/  agents=(list dude:gall)
-      %+  murn
-        ~(tap in .^((set [dude:gall ?]) %ge /(scot %p our.bowl)/[p.u.dek]/(scot %da now.bowl)/$))
-      |=  [=dude:gall live=?]
-      ^-  (unit dude:gall)
-      ?.  live
-        ~
-      =/  result=(each * (list tank))
-        %-  mule
-        |.  .^((list template:resource:mcp) %gx /(scot %p our.bowl)/[dude]/(scot %da now.bowl)/mcp/templates/noun)
-      ?.  -.result
-        ~
-      ?~  ;;((list template:resource:mcp) p.result)
-        ~
-      `dude
+    ;<  agents=(list dude:gall)  bind:m
+      (offering:mcp-import p.u.dek %templates template:resource:mcp)
     ;<  ~  bind:m
       %-  send-raw-cards:io
       %+  turn  agents

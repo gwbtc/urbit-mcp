@@ -109,6 +109,31 @@
       [%x %tools ~]
     ``json+!>(`json`a+(visible servers blocked))
   ::
+  ::  .^(json %gx /=mcp-proxy=/known/tools/json)
+  ::  every cached remote tool, blocked or not; may later grow
+  ::  /known/prompts and the rest, as %mcp-server's has
+      [%x %known %tools ~]
+    :^  ~  ~  %json
+    !>  ^-  json
+    :-  %a
+    %-  zing
+    %+  turn
+      ~(tap by servers)
+    |=  [id=server-id srv=remote-mcp-server]
+    %+  murn
+      tools.srv
+    |=  tool=json
+    ^-  (unit json)
+    =/  name=(unit @t)  (tool-name tool)
+    ?~  name
+      ~
+    %-  some
+    %-  pairs:enjs:format
+    :~  ['server' s+id]
+        ['label' s+u.name]
+        ['installed' b+!(~(has ju blocked) id u.name)]
+    ==
+  ::
   ::  .^((map server-id (set feature)) %gx /=mcp-proxy=/blocked/mcp-proxy-blocked)
   ::  .^(json %gx /=mcp-proxy=/blocked/json)
       [%x %blocked ~]
