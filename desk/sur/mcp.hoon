@@ -125,6 +125,25 @@
     ==
   --
 ::
+::  +known: where %mcp-server found each feature it installed
+++  known
+  =<  known
+  |%
+  ::  a ui reinstalls a feature by its key
+  +$  known  (map key location)
+  ::
+  ::  .label: a resource's uri, otherwise the feature's name
+  +$  key  [=desk =kind label=@t]
+  ::
+  +$  kind  ?(%tool %prompt %resource %template)
+  ::
+  ::  a hoon file in the desk, or an agent's /x/mcp/<kind> scry
+  +$  location
+    $%  [%clay =path]
+        [%peek =dude:gall =path]
+    ==
+  --
+::
 ++  prompt
   =<  prompt
   |%
