@@ -658,14 +658,27 @@
     i.got
   ==
 ::
-::  +discover: ask each running agent for the features it offers. an
-::  agent without them crashes the scry, and +mule cannot catch a
-::  failed scry, so each ask runs in its own thread
+::  +discover: ask each running agent for the kinds of features
+::  we have installed but cannot place. an agent without them crashes
+::  the scry, and +mule cannot catch a failed scry, so each ask runs
+::  in its own thread. %base and %landscape offer no features
 ++  discover
-  |=  =bowl:gall
+  |=  [=bowl:gall state=state-3]
   ^-  (list card)
+  =/  kinds=(list kind:known:mcp)
+    %+  skim  `(list kind:known:mcp)`~[%tool %prompt %resource %template]
+    |=  =kind:known:mcp
+    =/  placed=(set @t)
+      %-  silt
+      %+  murn  ~(tap in ~(key by known.state))
+      |=(=key:known:mcp ?.(=(kind kind.key) ~ `label.key))
+    !=(~ (~(dif in (labels kind state)) placed))
+  ?~  kinds
+    ~
   %-  zing
-  %+  turn  ~(tap in .^((set desk) %cd /(scot %p our.bowl)//(scot %da now.bowl)))
+  %+  turn
+    %+  skip  ~(tap in .^((set desk) %cd /(scot %p our.bowl)//(scot %da now.bowl)))
+    |=(=desk ?=(?(%base %landscape) desk))
   |=  =desk
   ^-  (list card)
   %-  zing
@@ -675,7 +688,7 @@
   ^-  (list card)
   ?:  |(!live =(dap.bowl dude))
     ~
-  %+  turn  `(list kind:known:mcp)`~[%tool %prompt %resource %template]
+  %+  turn  `(list kind:known:mcp)`kinds
   |=  =kind:known:mcp
   ^-  card
   =/  pax=path  (weld /gx/[dude] (snoc (kind-path kind) %noun))
@@ -2490,7 +2503,7 @@
   ::  ask every running agent which features it offers
       [%known %migrate ~]
     ?>  ?=([%behn %wake *] sign-arvo)
-    [(discover bowl) this]
+    [(discover bowl state) this]
   ::
   ::  record the installed features this agent offers; an agent
   ::  that offers none crashed its thread
