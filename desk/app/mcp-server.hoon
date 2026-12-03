@@ -466,8 +466,11 @@
       resources=?
   ==
 ::
+::  +install-defaults: add or update the /fil defaults and record
+::  where each came from, so a default new in this commit is known
 ++  install-defaults
   |=  $:  old=state-3
+          =desk
           tools=(list tool:mcp)
           prompts=(list prompt:mcp)
           resources=(list resource:mcp)
@@ -475,6 +478,7 @@
       ==
   ^-  state-3
   %=  old
+    known      (~(uni by known.old) (default-known desk))
     tools      (merge-features tools tools.old |=(t=tool:mcp name.t))
     prompts    (merge-features prompts prompts.old |=(p=prompt:mcp name.p))
     resources  (merge-features resources resources.old |=(r=resource:mcp uri.r))
@@ -579,17 +583,17 @@
       dojo.old
   ==
 ::
-::  add .known, holding the defaults; +on-load
-::  starts discovery for the rest
+::  add .known; +install-defaults fills in the
+::  defaults and +on-load starts discovery for the rest
 ++  state-2-to-3
-  |=  [=desk old=state-2]
+  |=  old=state-2
   ^-  state-3
   :*  %3
       tools.old
       prompts.old
       resources.old
       templates.old
-      (default-known desk)
+      ~
       listeners.old
       aqua.old
       dojo.old
@@ -1051,9 +1055,9 @@
   =/  migrated=state-3
     ?-  -.old
       %3  old
-      %2  (state-2-to-3 q.byk.bowl old)
-      %1  (state-2-to-3 q.byk.bowl (state-1-to-2 old))
-      %0  (state-2-to-3 q.byk.bowl (state-1-to-2 (state-0-to-1 old)))
+      %2  (state-2-to-3 old)
+      %1  (state-2-to-3 (state-1-to-2 old))
+      %0  (state-2-to-3 (state-1-to-2 (state-0-to-1 old)))
     ==
   ::  a reload orphans the active run's thread; stop and close it
   =^  cleanup=(list card)  aqua.migrated
@@ -1070,6 +1074,7 @@
   =/  new=state-3
     %:  install-defaults
         migrated
+        q.byk.bowl
         default-tools
         default-prompts
         default-resources
@@ -1095,7 +1100,8 @@
   ^-  (quip card _this)
   :_  %=  this
         state  %-  install-defaults
-               :*  state(known (default-known q.byk.bowl))
+               :*  state
+                   q.byk.bowl
                    default-tools
                    default-prompts
                    default-resources
