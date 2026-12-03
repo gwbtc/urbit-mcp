@@ -710,6 +710,16 @@
   |=  label=@t
   [[desk kind label] [%peek dude (kind-path kind)]]
 ::
+::  +built-in-clashes: the labels a built-in of this kind
+::  already holds; an import must not shadow a built-in
+++  built-in-clashes
+  |=  [=desk =known:mcp =kind:known:mcp labels=(list @t)]
+  ^-  (list @t)
+  %+  skim
+    labels
+  |=  label=@t
+  ?=([~ %clay *] (~(get by known) [desk kind label]))
+::
 ::  +fetch: build or scry the feature a known entry points to;
 ::  crash if it is gone
 ++  fetch
@@ -1281,10 +1291,15 @@
                 %gx
                 /(scot %p our.bowl)/[dude]/(scot %da now.bowl)/mcp/tools/noun
             ==
+          =/  labels=(list @t)  (turn imported |=(t=tool:mcp name.t))
+          =/  clash=(list @t)
+            (built-in-clashes q.byk.bowl known %tool labels)
+          ?^  clash
+            ~|(mcp-import-shadows-built-in+clash !!)
           %=  this
             known   %-  ~(gas by known)
                     %:  peek-entries  dek  %tool  dude
-                      (turn imported |=(t=tool:mcp name.t))
+                      labels
                     ==
             tools   %-  silt
                     %+  weld
@@ -1307,10 +1322,15 @@
                 %gx
                 /(scot %p our.bowl)/[dude]/(scot %da now.bowl)/mcp/prompts/noun
             ==
+          =/  labels=(list @t)  (turn imported |=(p=prompt:mcp name.p))
+          =/  clash=(list @t)
+            (built-in-clashes q.byk.bowl known %prompt labels)
+          ?^  clash
+            ~|(mcp-import-shadows-built-in+clash !!)
           %=  this
             known    %-  ~(gas by known)
                      %:  peek-entries  dek  %prompt  dude
-                       (turn imported |=(p=prompt:mcp name.p))
+                       labels
                      ==
             prompts  %-  silt
                      %+  weld
@@ -1333,10 +1353,15 @@
                 %gx
                 /(scot %p our.bowl)/[dude]/(scot %da now.bowl)/mcp/templates/noun
             ==
+          =/  labels=(list @t)  (turn imported |=(t=template:resource:mcp name.t))
+          =/  clash=(list @t)
+            (built-in-clashes q.byk.bowl known %resource-template labels)
+          ?^  clash
+            ~|(mcp-import-shadows-built-in+clash !!)
           %=  this
             known      %-  ~(gas by known)
                        %:  peek-entries  dek  %resource-template  dude
-                         (turn imported |=(t=template:resource:mcp name.t))
+                         labels
                        ==
             templates  %-  silt
                        %+  weld
@@ -1359,10 +1384,15 @@
                 %gx
                 /(scot %p our.bowl)/[dude]/(scot %da now.bowl)/mcp/resources/noun
             ==
+          =/  labels=(list @t)  (turn imported |=(r=resource:mcp uri.r))
+          =/  clash=(list @t)
+            (built-in-clashes q.byk.bowl known %resource labels)
+          ?^  clash
+            ~|(mcp-import-shadows-built-in+clash !!)
           %=  this
             known      %-  ~(gas by known)
                        %:  peek-entries  dek  %resource  dude
-                         (turn imported |=(r=resource:mcp uri.r))
+                         labels
                        ==
             resources  %-  silt
                        %+  weld
