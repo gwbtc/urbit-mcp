@@ -661,7 +661,8 @@
 ::  +discover: ask each running agent for the kinds of features
 ::  we have installed but cannot place. an agent without them crashes
 ::  the scry, and +mule cannot catch a failed scry, so each ask runs
-::  in its own thread. %base and %landscape offer no features
+::  in its own thread. %base and %landscape offer no features, and
+::  our own desk's are the defaults, already placed
 ++  discover
   |=  [=bowl:gall state=state-3]
   ^-  (list card)
@@ -678,7 +679,7 @@
   %-  zing
   %+  turn
     %+  skip  ~(tap in .^((set desk) %cd /(scot %p our.bowl)//(scot %da now.bowl)))
-    |=(=desk ?=(?(%base %landscape) desk))
+    |=(=desk |(?=(?(%base %landscape) desk) =(q.byk.bowl desk)))
   |=  =desk
   ^-  (list card)
   %-  zing
@@ -686,7 +687,7 @@
     ~(tap in .^((set [dude:gall ?]) %ge /(scot %p our.bowl)/[desk]/(scot %da now.bowl)/$))
   |=  [=dude:gall live=?]
   ^-  (list card)
-  ?:  |(!live =(dap.bowl dude))
+  ?.  live
     ~
   %+  turn  `(list kind:known:mcp)`kinds
   |=  =kind:known:mcp
