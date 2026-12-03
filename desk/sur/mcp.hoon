@@ -135,7 +135,7 @@
   ::  .label: a resource's uri, otherwise the feature's name
   +$  key  [=desk =kind label=@t]
   ::
-  +$  kind  ?(%tool %prompt %resource %template)
+  +$  kind  ?(%tool %prompt %resource %resource-template)
   ::
   ::  a hoon file in the desk, or an agent's /x/mcp/<kind> scry
   +$  location

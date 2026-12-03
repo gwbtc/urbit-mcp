@@ -117,9 +117,11 @@
     !>  ^-  json
     :-  %a
     %-  zing
-    %+  turn  ~(tap by servers)
+    %+  turn
+      ~(tap by servers)
     |=  [id=server-id srv=remote-mcp-server]
-    %+  murn  tools.srv
+    %+  murn
+      tools.srv
     |=  tool=json
     ^-  (unit json)
     =/  name=(unit @t)  (tool-name tool)

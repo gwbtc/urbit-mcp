@@ -472,11 +472,9 @@
           prompts=(list prompt:mcp)
           resources=(list resource:mcp)
           templates=(list template:resource:mcp)
-          defaults=known:mcp
       ==
   ^-  state-3
   %=  old
-    known      (~(uni by known.old) defaults)
     tools      (merge-features tools tools.old |=(t=tool:mcp name.t))
     prompts    (merge-features prompts prompts.old |=(p=prompt:mcp name.p))
     resources  (merge-features resources resources.old |=(r=resource:mcp uri.r))
@@ -545,7 +543,7 @@
       prompts=(set prompt:mcp)
       resources=(set resource:mcp)
       templates=(set template:resource:mcp)
-      known=known:mcp
+      =known:mcp
       listeners=(map @ta listener)
       aqua=state:aq
       dojo=state:dj
@@ -581,16 +579,17 @@
       dojo.old
   ==
 ::
-::  add .known; +on-load fills it in
+::  add .known, holding the defaults; +on-load
+::  starts discovery for the rest
 ++  state-2-to-3
-  |=  old=state-2
+  |=  [=desk old=state-2]
   ^-  state-3
   :*  %3
       tools.old
       prompts.old
       resources.old
       templates.old
-      ~
+      (default-known desk)
       listeners.old
       aqua.old
       dojo.old
@@ -601,10 +600,10 @@
   |=  =kind:known:mcp
   ^-  path
   ?-  kind
-    %tool      /mcp/tools
-    %prompt    /mcp/prompts
-    %resource  /mcp/resources
-    %template  /mcp/templates
+    %tool               /mcp/tools
+    %prompt             /mcp/prompts
+    %resource           /mcp/resources
+    %resource-template  /mcp/templates
   ==
 ::
 ::  +labels: the keys of the installed features of a kind
@@ -612,10 +611,39 @@
   |=  [=kind:known:mcp state=state-3]
   ^-  (set @t)
   ?-  kind
-    %tool      (~(run in tools.state) |=(t=tool:mcp name.t))
-    %prompt    (~(run in prompts.state) |=(p=prompt:mcp name.p))
-    %resource  (~(run in resources.state) |=(r=resource:mcp uri.r))
-    %template  (~(run in templates.state) |=(t=template:resource:mcp name.t))
+    %tool               (~(run in tools.state) |=(t=tool:mcp name.t))
+    %prompt             (~(run in prompts.state) |=(p=prompt:mcp name.p))
+    %resource           (~(run in resources.state) |=(r=resource:mcp uri.r))
+    %resource-template  (~(run in templates.state) |=(t=template:resource:mcp name.t))
+  ==
+::
+::  +default-known: known entries for the defaults in our /fil
+++  default-known
+  |=  =desk
+  ^-  known:mcp
+  %-  ~(gas by *known:mcp)
+  ;:  weld
+    %:  clay-entries  desk  %tool  /fil/mcp/tools
+      (~(run by fil-tools) |=(t=tool:mcp name.t))
+    ==
+    %:  clay-entries  desk  %prompt  /fil/mcp/prompts
+      (~(run by fil-prompts) |=(p=prompt:mcp name.p))
+    ==
+    %:  clay-entries  desk  %resource  /fil/mcp/resources/beam
+      (~(run by fil-res-beam) |=(r=resource:mcp uri.r))
+    ==
+    %:  clay-entries  desk  %resource  /fil/mcp/resources/scry
+      (~(run by fil-res-scry) |=(r=resource:mcp uri.r))
+    ==
+    %:  clay-entries  desk  %resource  /fil/mcp/resources/urbit-docs
+      (~(run by fil-res-docs) |=(r=resource:mcp uri.r))
+    ==
+    %:  clay-entries  desk  %resource-template  /fil/mcp/templates/scry
+      (~(run by fil-tpl-scry) |=(t=template:resource:mcp name.t))
+    ==
+    %:  clay-entries  desk  %resource-template  /fil/mcp/templates/fine
+      (~(run by fil-tpl-fine) |=(t=template:resource:mcp name.t))
+    ==
   ==
 ::
 ::  +clay-entries: known entries for the defaults in one /fil
@@ -623,7 +651,8 @@
 ++  clay-entries
   |=  [=desk =kind:known:mcp dir=path labels=(map knot @t)]
   ^-  (list [key:known:mcp location:known:mcp])
-  %+  turn  ~(tap by labels)
+  %+  turn
+    ~(tap by labels)
   |=  [file=knot label=@t]
   [[desk kind label] [%clay (weld dir /[file]/hoon)]]
 ::
@@ -631,7 +660,8 @@
 ++  peek-entries
   |=  [=desk =kind:known:mcp =dude:gall labels=(list @t)]
   ^-  (list [key:known:mcp location:known:mcp])
-  %+  turn  labels
+  %+  turn
+    labels
   |=  label=@t
   [[desk kind label] [%peek dude (kind-path kind)]]
 ::
@@ -649,7 +679,8 @@
       %+  skim
         .^  (list mol)
             %gx
-            %+  weld  /(scot %p our.bowl)/[dude.loc]/(scot %da now.bowl)
+            %+  weld
+              /(scot %p our.bowl)/[dude.loc]/(scot %da now.bowl)
             (snoc path.loc %noun)
         ==
       |=(f=mol =(label.key (label f)))
@@ -658,27 +689,30 @@
     i.got
   ==
 ::
-::  +discover: ask each running agent for the kinds of features
-::  we have installed but cannot place. an agent without them crashes
-::  the scry, and +mule cannot catch a failed scry, so each ask runs
-::  in its own thread. %base and %landscape offer no features, and
-::  our own desk's are the defaults, already placed
-++  discover
+::  +discover-features: ask each running agent for the kinds of
+::  features we have installed but cannot place. an agent without
+::  them crashes the scry, and +mule cannot catch a failed scry, so
+::  each ask runs in its own thread. %base and %landscape offer no
+::  features, and our own desk's are the defaults, already placed
+++  discover-features
   |=  [=bowl:gall state=state-3]
   ^-  (list card)
   =/  kinds=(list kind:known:mcp)
-    %+  skim  `(list kind:known:mcp)`~[%tool %prompt %resource %template]
+    %+  skim
+      `(list kind:known:mcp)`~[%tool %prompt %resource %resource-template]
     |=  =kind:known:mcp
     =/  placed=(set @t)
       %-  silt
-      %+  murn  ~(tap in ~(key by known.state))
+      %+  murn
+        ~(tap in ~(key by known.state))
       |=(=key:known:mcp ?.(=(kind kind.key) ~ `label.key))
     !=(~ (~(dif in (labels kind state)) placed))
   ?~  kinds
     ~
   %-  zing
   %+  turn
-    %+  skip  ~(tap in .^((set desk) %cd /(scot %p our.bowl)//(scot %da now.bowl)))
+    %+  skip
+      ~(tap in .^((set desk) %cd /(scot %p our.bowl)//(scot %da now.bowl)))
     |=(=desk |(?=(?(%base %landscape) desk) =(q.byk.bowl desk)))
   |=  =desk
   ^-  (list card)
@@ -689,7 +723,8 @@
   ^-  (list card)
   ?.  live
     ~
-  %+  turn  `(list kind:known:mcp)`kinds
+  %+  turn
+    `(list kind:known:mcp)`kinds
   |=  =kind:known:mcp
   ^-  card
   =/  pax=path  (weld /gx/[dude] (snoc (kind-path kind) %noun))
@@ -710,7 +745,7 @@
         ;<  got=(list resource:mcp)  bind:m  (scry:io (list resource:mcp) pax)
         (pure:m !>((turn got |=(r=resource:mcp uri.r))))
       ::
-          %template
+          %resource-template
         ;<  got=(list template:resource:mcp)  bind:m
           (scry:io (list template:resource:mcp) pax)
         (pure:m !>((turn got |=(t=template:resource:mcp name.t))))
@@ -786,32 +821,6 @@
     default-prompts    ~(val by fil-prompts)
     default-templates  (weld ~(val by fil-tpl-scry) ~(val by fil-tpl-fine))
     default-resources  :(weld ~(val by fil-res-beam) ~(val by fil-res-scry) ~(val by fil-res-docs))
-    default-known
-      %-  ~(gas by *known:mcp)
-      =*  dek  q.byk.bowl
-      ;:  weld
-        %:  clay-entries  dek  %tool  /fil/mcp/tools
-          (~(run by fil-tools) |=(t=tool:mcp name.t))
-        ==
-        %:  clay-entries  dek  %prompt  /fil/mcp/prompts
-          (~(run by fil-prompts) |=(p=prompt:mcp name.p))
-        ==
-        %:  clay-entries  dek  %resource  /fil/mcp/resources/beam
-          (~(run by fil-res-beam) |=(r=resource:mcp uri.r))
-        ==
-        %:  clay-entries  dek  %resource  /fil/mcp/resources/scry
-          (~(run by fil-res-scry) |=(r=resource:mcp uri.r))
-        ==
-        %:  clay-entries  dek  %resource  /fil/mcp/resources/urbit-docs
-          (~(run by fil-res-docs) |=(r=resource:mcp uri.r))
-        ==
-        %:  clay-entries  dek  %template  /fil/mcp/templates/scry
-          (~(run by fil-tpl-scry) |=(t=template:resource:mcp name.t))
-        ==
-        %:  clay-entries  dek  %template  /fil/mcp/templates/fine
-          (~(run by fil-tpl-fine) |=(t=template:resource:mcp name.t))
-        ==
-      ==
 ::
 ++  on-agent
   |=  [=(pole knot) =sign:agent:gall]
@@ -1041,17 +1050,11 @@
     ==
   =/  migrated=state-3
     ?-  -.old
-      %0  (state-2-to-3 (state-1-to-2 (state-0-to-1 old)))
-      %1  (state-2-to-3 (state-1-to-2 old))
-      %2  (state-2-to-3 old)
       %3  old
+      %2  (state-2-to-3 q.byk.bowl old)
+      %1  (state-2-to-3 q.byk.bowl (state-1-to-2 old))
+      %0  (state-2-to-3 q.byk.bowl (state-1-to-2 (state-0-to-1 old)))
     ==
-  ::  older states never recorded where features came from; look one
-  ::  tick later, once every agent this commit reloads is back up
-  =/  migrate=(list card)
-    ?:  ?=(%3 -.old)
-      ~
-    [%pass /known/migrate %arvo %b %wait now.bowl]~
   ::  a reload orphans the active run's thread; stop and close it
   =^  cleanup=(list card)  aqua.migrated
     ?~  active.aqua.migrated
@@ -1071,7 +1074,6 @@
         default-prompts
         default-resources
         default-templates
-        default-known
     ==
   :_  this(state new)
   ;:  weld
@@ -1082,7 +1084,10 @@
     ==
     (watch-proxy bowl)
     cleanup
-    migrate
+    ::  older states never recorded where features came from
+    ?:  ?=(%3 -.old)
+      ~
+    (discover-features bowl new)
     (load-changed-cards bowl migrated new)
   ==
 ::
@@ -1090,12 +1095,11 @@
   ^-  (quip card _this)
   :_  %=  this
         state  %-  install-defaults
-               :*  state
+               :*  state(known (default-known q.byk.bowl))
                    default-tools
                    default-prompts
                    default-resources
                    default-templates
-                   default-known
                ==
       ==
   :~  :*  %pass  /eyre/connect
@@ -1284,7 +1288,7 @@
             ==
           %=  this
             known      %-  ~(gas by known)
-                       %:  peek-entries  dek  %template  dude
+                       %:  peek-entries  dek  %resource-template  dude
                          (turn imported |=(t=template:resource:mcp name.t))
                        ==
             templates  %-  silt
@@ -1338,19 +1342,23 @@
           (~(got by known) key)
         ?-    kind.key
             %tool
-          %+  on-poke  %add-tool
+          %+  on-poke
+            %add-tool
           !>((fetch bowl key loc tool:mcp |=(t=tool:mcp name.t)))
         ::
             %prompt
-          %+  on-poke  %add-prompt
+          %+  on-poke
+            %add-prompt
           !>((fetch bowl key loc prompt:mcp |=(p=prompt:mcp name.p)))
         ::
             %resource
-          %+  on-poke  %add-resource
+          %+  on-poke
+            %add-resource
           !>((fetch bowl key loc resource:mcp |=(r=resource:mcp uri.r)))
         ::
-            %template
-          %+  on-poke  %add-template
+            %resource-template
+          %+  on-poke
+            %add-template
           !>((fetch bowl key loc template:resource:mcp |=(t=template:resource:mcp name.t)))
         ==
       ::
@@ -2397,13 +2405,13 @@
     ::  also /known/prompts, /known/resources and /known/templates.
     ::  every feature we know of on a desk that is not %dead,
     ::  whether installed or not
-      [%x %known kinds=?(%tools %prompts %resources %templates) ~]
+      [%x %known kind=?(%tools %prompts %resources %templates) ~]
     =/  =kind:known:mcp
-      ?-  kinds.pole
+      ?-  kind.pole
         %tools      %tool
         %prompts    %prompt
         %resources  %resource
-        %templates  %template
+        %templates  %resource-template
       ==
     =/  desks=rock:tire:clay
       .^(rock:tire:clay %cx /(scot %p our.bowl)//(scot %da now.bowl)/tire)
@@ -2411,7 +2419,8 @@
     :^  ~  ~  %json
     !>  ^-  json
     :-  %a
-    %+  murn  ~(tap by known)
+    %+  murn
+      ~(tap by known)
     |=  [=key:known:mcp loc=location:known:mcp]
     ^-  (unit json)
     ?.  =(kind kind.key)
@@ -2499,12 +2508,6 @@
       [%proxy %retry ~]
     ?>  ?=([%behn %wake *] sign-arvo)
     [(watch-proxy bowl) this]
-  ::
-  ::  one-time, after an upgrade from a state without .known:
-  ::  ask every running agent which features it offers
-      [%known %migrate ~]
-    ?>  ?=([%behn %wake *] sign-arvo)
-    [(discover bowl state) this]
   ::
   ::  record the installed features this agent offers; an agent
   ::  that offers none crashed its thread
