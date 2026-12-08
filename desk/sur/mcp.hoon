@@ -144,6 +144,15 @@
     ==
   --
 ::
+::  $action: %mcp-server actions to poke;
++$  action
+  $%  [%install-known =key:known]
+      [%delete-tool name=@t]
+      [%delete-prompt name=@t]
+      [%delete-resource uri=@t]
+      [%delete-template name=@t]
+  ==
+::
 ++  prompt
   =<  prompt
   |%

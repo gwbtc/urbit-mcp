@@ -609,7 +609,7 @@
   ==
 ::
 ::  MCP 2025-11-25 to 2026-07-28
-::    remove .sse-sessions: sessionId deprecated by MCP 
+::    remove .sse-sessions: sessionId deprecated by MCP
 ::    add .listeners: subscriptionId added by MCP
 ++  state-1-to-2
   |=  old=state-1
@@ -1408,6 +1408,17 @@
                          ~
                        `old
           ==
+        ==
+      ::
+      ::  JSON poke
+          %mcp-action
+        =/  act=action:mcp  !<(action:mcp vase)
+        ?-  -.act
+          %install-known    (on-poke %install-known !>(key.act))
+          %delete-tool      (on-poke %delete-tool !>(name.act))
+          %delete-prompt    (on-poke %delete-prompt !>(name.act))
+          %delete-resource  (on-poke %delete-resource !>(uri.act))
+          %delete-template  (on-poke %delete-template !>(name.act))
         ==
       ::
       ::  reinstall a known feature from where we first found it
