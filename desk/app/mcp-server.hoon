@@ -744,33 +744,22 @@
     i.got
   ==
 ::
-::  +discover-features: ask each running agent for the kinds of
-::  features we have installed but cannot place. an agent without
-::  them crashes the scry, and +mule cannot catch a failed scry, so
-::  each ask runs in its own thread. %base and %landscape offer no
-::  features, and our own desk's are the defaults, already placed
+::  +watch-tire: subscribe to clay desks updates.
+++  watch-tire
+  ^-  (list card)
+  ~[[%pass /known/tire %arvo %c %tire `~]]
+::
+::  +discover-features: ask each running agent on .desk for the
+::  features it offers, of every kind; +on-arvo records and installs
+::  the new ones. an agent without them crashes the scry, and +mule
+::  cannot catch a failed scry, so each ask runs in its own thread.
+::  %base and %landscape offer no features, and our own desk's are the
+::  defaults, already known from clay
 ++  discover-features
-  |=  [=bowl:gall state=state-3]
+  |=  [=bowl:gall =desk]
   ^-  (list card)
-  =/  kinds=(list kind:known:mcp)
-    %+  skim
-      `(list kind:known:mcp)`~[%tool %prompt %resource %resource-template]
-    |=  =kind:known:mcp
-    =/  placed=(set @t)
-      %-  silt
-      %+  murn
-        ~(tap in ~(key by known.state))
-      |=(=key:known:mcp ?.(=(kind kind.key) ~ `label.key))
-    !=(~ (~(dif in (labels kind state)) placed))
-  ?~  kinds
+  ?:  |(?=(?(%base %landscape) desk) =(q.byk.bowl desk))
     ~
-  %-  zing
-  %+  turn
-    %+  skip
-      ~(tap in .^((set desk) %cd /(scot %p our.bowl)//(scot %da now.bowl)))
-    |=(=desk |(?=(?(%base %landscape) desk) =(q.byk.bowl desk)))
-  |=  =desk
-  ^-  (list card)
   %-  zing
   %+  turn
     ~(tap in .^((set [dude:gall ?]) %ge /(scot %p our.bowl)/[desk]/(scot %da now.bowl)/$))
@@ -779,7 +768,7 @@
   ?.  live
     ~
   %+  turn
-    `(list kind:known:mcp)`kinds
+    `(list kind:known:mcp)`~[%tool %prompt %resource %resource-template]
   |=  =kind:known:mcp
   ^-  card
   =/  pax=path  (weld /gx/[dude] (snoc (kind-path kind) %noun))
@@ -1139,11 +1128,9 @@
         well-known-card
     ==
     (watch-proxy bowl)
+    ?:  ?=(%3 -.old)  ~
+    watch-tire
     cleanup
-    ::  older states never recorded where features came from
-    ?:  ?=(%3 -.old)
-      ~
-    (discover-features bowl new)
     (load-changed-cards bowl migrated new)
   ==
 ::
@@ -2597,22 +2584,44 @@
     ?>  ?=([%behn %wake *] sign-arvo)
     [(watch-proxy bowl) this]
   ::
+      [%known %tire ~]
+    ?>  ?=([%clay %tire *] sign-arvo)
+    :_  this
+    ?-    -.p.sign-arvo
+        %&
+      %-  zing
+      %+  turn
+        ~(tap by p.p.sign-arvo)
+      |=  [=desk =zest:clay *]
+      ?.  ?=(%live zest)  ~
+      (discover-features bowl desk)
+    ::
+        %|
+      =/  =wave:tire:clay  p.p.sign-arvo
+      ?.  ?=([%zest * %live] wave)  ~
+      ~[[%pass /known/wait/[desk.wave] %arvo %b %wait now.bowl]]
+    ==
+  ::
+      [%known %wait desk=@ta ~]
+    ?>  ?=([%behn %wake *] sign-arvo)
+    [(discover-features bowl desk.pole) this]
   ::  record the installed features this agent offers; an agent
   ::  that offers none crashed its thread
+  ::
       [%known %discover desk=@ta dude=@ta kind=@ta ~]
     ?>  ?=([%khan %arow *] sign-arvo)
     ?:  ?=(%| -.p.sign-arvo)
       `this
     =/  =kind:known:mcp  ;;(kind:known:mcp kind.pole)
-    =/  offered=(list @t)  !<((list @t) q.p.p.sign-arvo)
+    =/  new=(list @t)
+      %+  skip  !<((list @t) q.p.p.sign-arvo)
+      |=(label=@t (~(has by known) [desk.pole kind label]))
+    =/  clash=(set @t)
+      (silt (built-in-clashes q.byk.bowl known kind new))
+    =.  new  (skip new |=(label=@t (~(has in clash) label)))
     =.  known
       %-  ~(gas by known)
-      %:  peek-entries
-          desk.pole
-          kind
-          dude.pole
-          (skim offered ~(has in (labels kind state)))
-      ==
+      (peek-entries desk.pole kind dude.pole new)
     `this
   ::
       [%keepalive eyre-id=@ta ~]
